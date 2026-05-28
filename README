@@ -1,0 +1,112 @@
+Project IV: Nim Server (nimd)
+Rutgers CS 214 — Fall 2025
+
+Authors:
+Neel Patel (npp106)
+
+# Overview
+
+nimd is a Nim game server that implements the Nim Game Protocol (NGP). 
+The server waits for incoming client connections, pairs two players together, 
+and runs a complete game of Nim from start to end.
+
+Supports concurrent games (no extra credit)
+
+After each game concludes, the server closes both clients and looks for more players
+
+# Project Structure
+
+Nim game/
+  nimd
+  nimd.c
+  game_logic.c
+  game_logic.h
+  protocol.c
+  protocol.h
+  Makefile
+  README
+  AUTHOR
+
+## Structs
+Board (game_logic.h)
+- Represents the Nim game board
+- piles[i] represent nuimber of stones in pile i (0-4)
+
+Active Player Table (nimd.c)
+- Tracks all player names in all active games
+
+GameArgs (nimd.c)
+- Bundles all data needed to run a single game, such as socket descriptors for players, and names
+
+
+# Compilation
+
+From inside the P4 directory (Server):
+
+make
+
+Run the server using:
+
+./nimd <port>
+
+Example:
+
+./nimd 5050
+
+From client directory (client):
+
+make
+
+Run the game using On 2 or more client terminals
+./rawc localhost <port>               ex: ./rawc localhost 5050
+
+Or 
+
+./testc localhost<port> <name>        ex: ./testc localhost 5050 Bob
+
+
+
+# Testing Plans
+
+Test 1 – Basic game
+1. Start server: ./nimd 5050
+2. Open two rawc clients:
+   ./rawc localhost 5050
+   ./rawc localhost 5050
+3. Enter valid moves until game ends.
+4. Expect OVER message in both clients.
+
+Test 2 – Invalid moves
+Send MOVE with:
+- Invalid pile (e.g., pile 6)
+- Removing too many stones
+- Removing zero stones
+
+Expected:
+- Server responds with FAIL 32 or FAIL 33
+- Same player is prompted again for MOVE
+
+Test 3 – Disconnect forfeit
+- Close one rawc client with Ctrl-C.
+
+Expected:
+- Remaining client receives OVER message with "Forfeit"
+
+Test 4 – Complete valid game
+- Play until board is 0 0 0 0 0.
+
+Expected:
+- Winner receives OVER message
+- Server logs "game over. Winner: X"
+
+Test 5 - Complete multiple concurrent games
+- Play 2 games at once with 1 name being the same on a different game
+- Server will prompt you to choose a different name
+- Change the name
+
+Expected:
+- Server will prompt a name change
+- Server will log both winners
+
+
+
