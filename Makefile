@@ -1,20 +1,20 @@
 CC = gcc
 CFLAGS = -g -Wall -std=c99 -fsanitize=address,undefined -pthread
 
-# Source files for your server
-SRCS = nimd.c protocol.c game_logic.c
-OBJS = $(SRCS:.c=.o)
+all: nimd nim
 
-# Build nimd
-nimd: $(OBJS)
-	$(CC) $(CFLAGS) -o nimd $(OBJS)
+# server
+nimd: nimd.o protocol.o game_logic.o
+	$(CC) $(CFLAGS) -o $@ $^
 
+# client
+nim: nim.o protocol.o
+	$(CC) $(CFLAGS) -o $@ $^
 
-
-# Generic rule for .o files
-%.o: %.c
+%.o: %.c protocol.h game_logic.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# Clean
 clean:
-	rm -f nimd *.o
+	rm -f nimd nim *.o
+
+.PHONY: all clean
